@@ -40,12 +40,16 @@
             </div>
 
             <div class="flex flex-col gap-gutter-md">
-                @foreach ($agenda as $item)
+                @forelse ($agenda as $item)
                     <x-public.agenda-item
                         :item="$item"
                         x-show="filter === 'all' || filter === '{{ $item['category'] }}'"
                     />
-                @endforeach
+                @empty
+                    <p class="p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                        Belum ada agenda kegiatan.
+                    </p>
+                @endforelse
             </div>
         </div>
     </section>

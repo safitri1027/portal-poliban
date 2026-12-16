@@ -2,7 +2,7 @@
 
 <article {{ $attributes->merge(['class' => 'group h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-light-primary transition-colors duration-state-change ease-state-change']) }}>
     <div>
-        <img src="{{ asset($department['image']) }}" alt="{{ $department['alt'] }}" class="w-full h-44 object-cover" loading="lazy">
+        <img src="{{ $department['image'] }}" alt="{{ $department['alt'] }}" class="w-full h-44 object-cover" loading="lazy">
         <div class="p-gutter-lg flex flex-col gap-gutter-sm">
             <span class="font-label text-label-sm text-light-secondary">{{ $department['count'] }}</span>
             <h3 class="font-title text-title-lg text-light-primary group-hover:text-light-secondary transition-colors duration-state-change ease-state-change">

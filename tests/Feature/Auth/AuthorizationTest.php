@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AuthorizationTest extends TestCase
@@ -35,7 +36,8 @@ class AuthorizationTest extends TestCase
             ->assertSee('Manajemen Pengguna')
             ->assertSee('Khusus Admin')
             ->assertSee('Total pengguna terdaftar')
-            ->assertSee('CRUD Tahap 3');
+            ->assertSee('Tambah Pengguna')
+            ->assertSee('Ubah');
     }
 
     public function test_editor_dapat_mengakses_dashboard_tanpa_menu_manajemen_pengguna(): void
@@ -60,6 +62,40 @@ class AuthorizationTest extends TestCase
         $this->actingAs($editor)
             ->get('/admin/pengguna')
             ->assertForbidden();
+    }
+
+    public static function adminOnlyPagesProvider(): array
+    {
+        return [
+            'dashboard hero' => ['/admin/hero-slider'],
+            'halaman statis' => ['/admin/halaman'],
+            'program studi' => ['/admin/program-studi'],
+            'fasilitas' => ['/admin/fasilitas'],
+            'testimoni' => ['/admin/testimoni'],
+            'tautan' => ['/admin/tautan'],
+            'agenda' => ['/admin/agenda'],
+            'pengguna' => ['/admin/pengguna'],
+        ];
+    }
+
+    #[DataProvider('adminOnlyPagesProvider')]
+    public function test_editor_mendapat_403_pada_seluruh_modul_admin(string $path): void
+    {
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($editor)
+            ->get($path)
+            ->assertForbidden();
+    }
+
+    public function test_editor_dapat_mengakses_modul_berita_dan_pengumuman(): void
+    {
+        $editor = User::factory()->editor()->create();
+
+        $this->actingAs($editor)->get('/admin/berita')->assertOk();
+        $this->actingAs($editor)->get('/admin/pengumuman')->assertOk();
+        $this->actingAs($editor)->get('/admin/berita/tambah')->assertOk();
+        $this->actingAs($editor)->get('/admin/pengumuman/tambah')->assertOk();
     }
 
     public function test_tamu_diarahkan_ke_login_dari_manajemen_pengguna(): void

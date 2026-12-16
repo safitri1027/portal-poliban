@@ -37,47 +37,28 @@
             </div>
 
             <div class="grid grid-cols-1 gap-gutter-md sm:grid-cols-2 lg:grid-cols-3">
-                @if ($user->isAdmin())
-                    <a href="{{ route('admin.users.index') }}" class="group flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg transition-colors duration-state-change ease-state-change hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                @foreach ($modules as $module)
+                    <a href="{{ $module['route'] }}"
+                        class="group flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg transition-colors duration-state-change ease-state-change hover:border-light-primary hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
                         <div class="flex items-start justify-between gap-gutter-sm">
                             <span class="inline-flex h-11 w-11 items-center justify-center rounded bg-light-primary text-light-on-primary">
-                                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
-                            </span>
-                            <x-public.badge variant="success" padding="sm">Tersedia</x-public.badge>
-                        </div>
-                        <div class="flex flex-col gap-1">
-                            <h3 class="font-title text-title-md text-light-primary">Manajemen Pengguna</h3>
-                            <p class="font-body text-body-md text-light-on-surface-variant">Halaman khusus Admin untuk mengelola akun pengguna portal.</p>
-                        </div>
-                        <span class="mt-auto inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-secondary group-hover:text-light-primary">
-                            <span>Buka Manajemen Pengguna</span>
-                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
-                        </span>
-                    </a>
-                @endif
-
-                @foreach ($modules as $module)
-                    <article class="flex flex-col gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
-                        <div class="flex items-start justify-between gap-gutter-sm">
-                            <span class="inline-flex h-11 w-11 items-center justify-center rounded bg-light-surface-container text-light-primary">
                                 <span class="material-symbols-outlined text-title-lg" aria-hidden="true">{{ $module['icon'] }}</span>
                             </span>
-                            <x-public.badge variant="neutral" padding="sm">Tahap 3</x-public.badge>
+                            <x-public.badge variant="neutral" padding="sm">
+                                {{ $module['count'] }} {{ $module['count_label'] }}
+                            </x-public.badge>
                         </div>
                         <div class="flex flex-col gap-1">
                             <h3 class="font-title text-title-md text-light-primary">{{ $module['title'] }}</h3>
                             <p class="font-body text-body-md text-light-on-surface-variant">{{ $module['description'] }}</p>
                         </div>
-                    </article>
+                        <span class="mt-auto inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-secondary group-hover:text-light-primary">
+                            <span>Buka {{ $module['title'] }}</span>
+                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                        </span>
+                    </a>
                 @endforeach
             </div>
-        </section>
-
-        <section class="flex items-start gap-gutter-md rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
-            <span class="material-symbols-outlined mt-0.5 shrink-0 text-headline-md text-light-secondary" aria-hidden="true">info</span>
-            <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
-                Fitur CRUD seluruh modul konten akan diaktifkan pada Tahap 3. Pada tahap ini panel hanya menyediakan autentikasi, pembatasan role, dan halaman manajemen pengguna untuk verifikasi hak akses.
-            </p>
         </section>
     </div>
 @endsection

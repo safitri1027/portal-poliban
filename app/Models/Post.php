@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImageUrl;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,11 +26,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory;
+    use HasFactory, HasImageUrl;
 
     public const TYPE_NEWS = 'news';
 
     public const TYPE_ANNOUNCEMENT = 'announcement';
+
+    /**
+     * Jenis postingan beserta labelnya.
+     *
+     * @return array<string, string>
+     */
+    public static function typeLabels(): array
+    {
+        return [
+            self::TYPE_NEWS => 'Berita',
+            self::TYPE_ANNOUNCEMENT => 'Pengumuman',
+        ];
+    }
+
+    /**
+     * Label jenis postingan untuk tipe tertentu.
+     */
+    public static function typeLabel(string $type): string
+    {
+        return self::typeLabels()[$type] ?? 'Postingan';
+    }
 
     /**
      * Get the attributes that should be cast.

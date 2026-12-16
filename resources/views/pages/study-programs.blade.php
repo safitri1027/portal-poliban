@@ -40,12 +40,16 @@
             </div>
 
             <div id="prodi-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
-                @foreach ($programs as $program)
+                @forelse ($programs as $program)
                     <x-public.program-card
                         :program="$program"
                         x-show="filter === 'all' || filter === '{{ $program['dept'] }}'"
                     />
-                @endforeach
+                @empty
+                    <p class="md:col-span-3 p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                        Belum ada program studi yang tersedia.
+                    </p>
+                @endforelse
             </div>
         </div>
     </section>

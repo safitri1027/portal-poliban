@@ -2,7 +2,7 @@
 
 <article data-dept="{{ $program['dept'] }}" {{ $attributes->merge(['class' => 'prodi-card h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm']) }}>
     <div>
-        <img src="{{ asset($program['image']) }}" alt="{{ $program['alt'] }}" class="w-full h-48 object-cover" loading="lazy">
+        <img src="{{ $program['image'] }}" alt="{{ $program['alt'] }}" class="w-full h-48 object-cover" loading="lazy">
         <div class="p-gutter-lg flex flex-col gap-gutter-sm">
             <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <x-public.badge :variant="$program['degree_variant']" padding="prodi">{{ $program['degree'] }}</x-public.badge>

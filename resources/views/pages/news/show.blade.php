@@ -1,11 +1,11 @@
 @extends('layouts.public')
 
-@section('title', $news['title'].' — Berita POLIBAN')
+@section('title', $news['title'].' — '.($eyebrow === 'PENGUMUMAN RESMI' ? 'Pengumuman POLIBAN' : 'Berita POLIBAN'))
 @section('meta_description', \Illuminate\Support\Str::limit($news['excerpt'], 150))
 
 @section('content')
     <x-public.page-banner
-        eyebrow="WARTA POLIBAN"
+        eyebrow="{{ $eyebrow }}"
         :title="$news['title']"
         :description="$news['excerpt']"
     />
@@ -25,7 +25,7 @@
                 </div>
 
                 <div class="rounded-lg overflow-hidden border border-light-outline-variant">
-                    <img src="{{ asset($news['image']) }}" alt="{{ $news['alt'] }}" class="w-full h-64 md:h-96 object-cover">
+                    <img src="{{ $news['image'] }}" alt="{{ $news['alt'] }}" class="w-full h-64 md:h-96 object-cover">
                 </div>
 
                 <div class="flex flex-col gap-gutter-md">
@@ -35,8 +35,8 @@
                 </div>
 
                 <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
-                    <x-public.button variant="tertiary" size="sm" :href="route('news.index')" icon="arrow_back">
-                        Kembali ke Semua Berita
+                    <x-public.button variant="tertiary" size="sm" :href="$backUrl" icon="arrow_back">
+                        {{ $backLabel }}
                     </x-public.button>
                     <span class="font-mono text-mono-sm text-light-secondary">Rubrik: {{ $news['rubric'] }}</span>
                 </div>
@@ -45,14 +45,19 @@
             <aside class="lg:col-span-4 flex flex-col gap-gutter-lg" aria-label="Berita terkait">
                 <div class="flex flex-col gap-gutter-xs">
                     <span class="font-mono text-mono-sm text-light-secondary">KABAR LAINNYA</span>
-                    <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Berita Terkait</h2>
+                    <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">{{ $relatedTitle }}</h2>
                 </div>
 
                 <div class="flex flex-col gap-gutter-md">
-                    @foreach ($related as $item)
-                        <a href="{{ route('news.show', $item['slug']) }}"
+                    @forelse ($related as $item)
+                        @php
+                            $itemUrl = ($item['type'] ?? 'news') === 'announcement'
+                                ? route('announcements.show', $item['slug'])
+                                : route('news.show', $item['slug']);
+                        @endphp
+                        <a href="{{ $itemUrl }}"
                             class="group p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change ease-state-change flex gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-                            <img src="{{ asset($item['image']) }}" alt="{{ $item['alt'] }}" class="w-24 h-24 rounded object-cover shrink-0" loading="lazy">
+                            <img src="{{ $item['image'] }}" alt="{{ $item['alt'] }}" class="w-24 h-24 rounded object-cover shrink-0" loading="lazy">
                             <div class="flex flex-col gap-gutter-xs">
                                 <span class="font-mono text-mono-sm text-light-secondary tabular-nums">{{ $item['date_short'] }}</span>
                                 <h3 class="font-title text-title-md text-light-primary group-hover:text-light-secondary transition-colors duration-state-change ease-state-change">
@@ -60,7 +65,11 @@
                                 </h3>
                             </div>
                         </a>
-                    @endforeach
+                    @empty
+                        <p class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                            Belum ada konten lainnya.
+                        </p>
+                    @endforelse
                 </div>
             </aside>
         </div>

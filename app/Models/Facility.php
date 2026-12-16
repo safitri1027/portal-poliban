@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImageUrl;
 use Database\Factories\FacilityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,7 +23,7 @@ use Illuminate\Database\Eloquent\Model;
 class Facility extends Model
 {
     /** @use HasFactory<FacilityFactory> */
-    use HasFactory;
+    use HasFactory, HasImageUrl;
 
     /**
      * Get the attributes that should be cast.
@@ -34,5 +36,21 @@ class Facility extends Model
             'is_published' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    /**
+     * Hanya fasilitas yang sudah terbit.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('is_published', true);
+    }
+
+    /**
+     * Urutkan fasilitas sesuai sort_order.
+     */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderBy('id');
     }
 }

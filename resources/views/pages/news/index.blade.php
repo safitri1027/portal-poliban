@@ -53,7 +53,7 @@
                 <!-- Artikel Unggulan -->
                 <article class="grid grid-cols-1 lg:grid-cols-12 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm">
                     <div class="lg:col-span-6">
-                        <img src="{{ asset($featured['image']) }}" alt="{{ $featured['alt'] }}" class="w-full h-72 lg:h-full object-cover">
+                        <img src="{{ $featured['image'] }}" alt="{{ $featured['alt'] }}" class="w-full h-72 lg:h-full object-cover">
                     </div>
                     <div class="lg:col-span-6 p-gutter-xl flex flex-col justify-between gap-gutter-lg">
                         <div class="flex flex-col gap-gutter-md">
@@ -89,7 +89,11 @@
                     <div class="flex flex-col gap-gutter-xs">
                         <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Berita tidak ditemukan</h2>
                         <p class="font-body text-body-md text-light-on-surface-variant max-w-prose">
-                            Tidak ada berita yang cocok dengan kata kunci "{{ $query }}". Coba gunakan kata kunci lain atau lihat semua berita kampus.
+                            @if ($query !== '')
+                                Tidak ada berita yang cocok dengan kata kunci "{{ $query }}". Coba gunakan kata kunci lain atau lihat semua berita kampus.
+                            @else
+                                Belum ada berita yang dipublikasikan.
+                            @endif
                         </p>
                     </div>
                     <x-public.button variant="tertiary" size="sm" :href="route('news.index')" icon="arrow_back">

@@ -6,7 +6,7 @@
 @section('content')
     <!-- Hero Section -->
     <section
-        x-data="heroSlider({{ count($slides) }})"
+        x-data="heroSlider({{ max(1, count($slides)) }})"
         @mouseenter="paused = true"
         @mouseleave="paused = false"
         @focusin="paused = true"
@@ -20,7 +20,7 @@
         <div class="absolute inset-0" aria-hidden="true">
             @foreach ($slides as $index => $slide)
                 <div x-show="active === {{ $index }}" class="absolute inset-0" @if ($index > 0) x-cloak @endif>
-                    <img src="{{ asset($slide['image']) }}" alt="" class="w-full h-full object-cover" @if ($index === 0) fetchpriority="high" @endif>
+                    <img src="{{ $slide['image'] }}" alt="" class="w-full h-full object-cover" @if ($index === 0) fetchpriority="high" @endif>
                     <div class="absolute inset-0 bg-light-primary/80"></div>
                 </div>
             @endforeach
@@ -28,7 +28,7 @@
 
         <div class="relative max-w-7xl mx-auto px-gutter-md md:px-gutter-lg py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
-                @foreach ($slides as $index => $slide)
+                @forelse ($slides as $index => $slide)
                     <div x-show="active === {{ $index }}" class="flex flex-col gap-gutter-lg" @if ($index > 0) x-cloak @endif>
                         <div>
                             <x-public.badge variant="accent" padding="md" :icon="$slide['badge_icon']" role="status">
@@ -59,7 +59,29 @@
                             </x-public.button>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="flex flex-col gap-gutter-lg">
+                        <div>
+                            <x-public.badge variant="accent" padding="md" icon="verified" role="status">
+                                Portal Resmi Kampus
+                            </x-public.badge>
+                        </div>
+                        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance">
+                            Politeknik Negeri Banjarmasin
+                        </h1>
+                        <p class="font-body text-body-lg text-light-on-primary-container max-w-prose text-pretty">
+                            Pendidikan vokasi unggul dan berdaya saing di bidang sains terapan.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-gutter-md">
+                            <x-public.button variant="secondary" :href="route('study-programs')" icon="school">
+                                Jelajahi Program Studi
+                            </x-public.button>
+                            <x-public.button variant="tertiary-dark" :href="route('profile')">
+                                Profil Institusi
+                            </x-public.button>
+                        </div>
+                    </div>
+                @endforelse
 
                 @if (count($slides) > 1)
                     <div class="flex flex-wrap items-center gap-gutter-md">
@@ -105,11 +127,12 @@
     </section>
 
     <!-- Sambutan Pimpinan Kampus -->
+    @if (filled($welcome['title']))
     <section class="bg-light-surface-container-lowest border-b border-light-outline-variant py-gutter-xl md:py-section">
         <div class="max-w-7xl mx-auto px-gutter-md md:px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div class="lg:col-span-4">
                 <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
-                    <img src="{{ asset($welcome['image']) }}" alt="{{ $welcome['alt'] }}" class="w-full aspect-[3/4] object-cover object-top" loading="lazy">
+                    <img src="{{ $welcome['image'] }}" alt="{{ $welcome['alt'] }}" class="w-full aspect-[3/4] object-cover object-top" loading="lazy">
                 </div>
             </div>
             <div class="lg:col-span-8 flex flex-col gap-gutter-md">
@@ -120,11 +143,13 @@
                     </h2>
                 </div>
                 <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
-                    {{ $welcome['paragraphs'][0] }}
+                    {{ $welcome['paragraphs'][0] ?? '' }}
                 </p>
-                <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
-                    {{ $welcome['paragraphs'][1] }}
-                </p>
+                @isset($welcome['paragraphs'][1])
+                    <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+                        {{ $welcome['paragraphs'][1] }}
+                    </p>
+                @endisset
                 <div class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
                     <div class="flex flex-col">
                         <span class="font-title text-title-md text-light-primary">{{ $welcome['name'] }}</span>
@@ -139,6 +164,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     <!-- Informasi Program Studi -->
     <section class="bg-light-surface py-gutter-xl md:py-section">
@@ -146,15 +172,19 @@
             <x-public.section-heading eyebrow="AKADEMIK &amp; JURUSAN" title="Informasi Program Studi">
                 <x-slot:action>
                     <x-public.button variant="tertiary" size="sm" :href="route('study-programs')" icon-trailing="arrow_forward">
-                        Lihat Semua 19 Prodi
+                        Lihat Semua {{ $totalPrograms }} Prodi
                     </x-public.button>
                 </x-slot:action>
             </x-public.section-heading>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
-                @foreach ($departments as $department)
+                @forelse ($departments as $department)
                     <x-public.department-card :department="$department" />
-                @endforeach
+                @empty
+                    <p class="col-span-full p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                        Belum ada data program studi.
+                    </p>
+                @endforelse
             </div>
         </div>
     </section>
@@ -174,9 +204,13 @@
                 </x-public.section-heading>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
-                    @foreach ($latestNews as $news)
+                    @forelse ($latestNews as $news)
                         <x-public.news-card :news="$news" variant="home" />
-                    @endforeach
+                    @empty
+                        <p class="md:col-span-2 p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                            Belum ada berita terbaru.
+                        </p>
+                    @endforelse
                 </div>
             </div>
 
@@ -184,8 +218,8 @@
                 <x-public.section-heading eyebrow="INFORMASI RESMI" title="Pengumuman" />
 
                 <div class="flex flex-col gap-gutter-sm">
-                    @foreach ($announcements as $announcement)
-                        <a href="{{ route('agenda') }}"
+                    @forelse ($announcements as $announcement)
+                        <a href="{{ route('announcements.show', $announcement['slug']) }}"
                             class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary transition-colors duration-state-change ease-state-change flex flex-col gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
                             <div class="flex items-center justify-between gap-gutter-sm">
                                 <x-public.badge :variant="$announcement['badge_variant'] === 'accent' ? 'accent-light' : 'neutral'">{{ $announcement['category'] }}</x-public.badge>
@@ -193,7 +227,11 @@
                             </div>
                             <h3 class="font-title text-title-md text-light-primary">{{ $announcement['title'] }}</h3>
                         </a>
-                    @endforeach
+                    @empty
+                        <p class="p-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                            Belum ada pengumuman terbaru.
+                        </p>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -213,9 +251,13 @@
             </x-public.section-heading>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-                @foreach ($homeFacilities as $facility)
+                @forelse ($homeFacilities as $facility)
                     <x-public.facility-card :facility="$facility" variant="simple" heading-level="h3" />
-                @endforeach
+                @empty
+                    <p class="md:col-span-3 p-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-md text-light-on-surface-variant">
+                        Belum ada data fasilitas.
+                    </p>
+                @endforelse
             </div>
         </div>
     </section>
@@ -226,9 +268,13 @@
             <x-public.section-heading eyebrow="SUARA ALUMNI & MITRA" title="Testimoni Lulusan & Mitra Industri" :dark="true" />
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-                @foreach ($testimonials as $testimonial)
+                @forelse ($testimonials as $testimonial)
                     <x-public.testimonial-card :testimonial="$testimonial" />
-                @endforeach
+                @empty
+                    <p class="md:col-span-3 p-gutter-lg rounded-md bg-light-primary-container border border-light-on-primary-container/20 font-body text-body-md text-light-on-primary-container">
+                        Belum ada testimoni.
+                    </p>
+                @endforelse
             </div>
         </div>
     </section>

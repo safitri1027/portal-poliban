@@ -6,7 +6,7 @@
 @if ($variant === 'home')
     <a href="{{ route('news.show', $news['slug']) }}"
         class="h-full group flex flex-col rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden hover:border-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
-        <img src="{{ asset($news['image']) }}" alt="{{ $news['alt'] }}" class="w-full h-48 object-cover">
+        <img src="{{ $news['image'] }}" alt="{{ $news['alt'] }}" class="w-full h-48 object-cover">
         <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
             <span class="font-mono text-mono-sm text-light-secondary tabular-nums">{{ $news['date_upper'] }}</span>
             <h3 class="font-title text-title-lg text-light-primary group-hover:text-light-secondary transition-colors duration-state-change ease-state-change">
@@ -20,7 +20,7 @@
 @else
     <article class="relative group h-full flex flex-col justify-between rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm hover:border-light-primary transition-colors duration-state-change ease-state-change focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-light-primary">
         <div>
-            <img src="{{ asset($news['image']) }}" alt="{{ $news['alt'] }}" class="w-full h-48 object-cover" loading="lazy">
+            <img src="{{ $news['image'] }}" alt="{{ $news['alt'] }}" class="w-full h-48 object-cover" loading="lazy">
             <div class="p-gutter-lg flex flex-col gap-gutter-sm">
                 <div class="flex items-center justify-between gap-gutter-sm">
                     <x-public.badge :variant="$news['category'] === 'Prestasi' || $news['category'] === 'Riset & Literasi' ? 'accent-light' : 'neutral'">

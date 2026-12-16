@@ -2,16 +2,26 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        config([
+            'portal.admin.email' => 'admin.uji@poliban.ac.id',
+            'portal.admin.password' => 'RahasiaAdmin2026!',
+        ]);
+
         $this->withoutVite();
+        $this->seed(DatabaseSeeder::class);
     }
 
     public static function publicPagesProvider(): array
@@ -35,7 +45,7 @@ class PublicPagesTest extends TestCase
         $response->assertSee($heading);
         $response->assertSee('Navigasi Utama');
         $response->assertSee('Navigasi Portal');
-        $response->assertSee('© 2026 Politeknik Negeri Banjarmasin. Hak Cipta Dilindungi.');
+        $response->assertSee('2026 Politeknik Negeri Banjarmasin. Hak Cipta Dilindungi.');
         $response->assertSee('mobile-nav');
     }
 
@@ -48,7 +58,7 @@ class PublicPagesTest extends TestCase
         $response->assertSee('aria-roledescription="carousel"', false);
         $response->assertSee('Slide sebelumnya');
         $response->assertSee('Slide berikutnya');
-        $response->assertSee('Sambutan Pimpinan Kampus');
+        $response->assertSee('SAMBUTAN PIMPINAN KAMPUS');
         $response->assertSee('Informasi Program Studi');
         $response->assertSee('Berita Terbaru');
         $response->assertSee('Pengumuman');
@@ -56,17 +66,23 @@ class PublicPagesTest extends TestCase
         $response->assertSee('Testimoni Lulusan & Mitra Industri');
         $response->assertSee('Jelajahi Program Studi');
         $response->assertSee('Info PMB 2026');
+        $response->assertSee('Jurusan Utama');
+        $response->assertSee('Program Studi');
+        $response->assertSee('Fasilitas Kampus');
+        $response->assertSee('Agenda Kegiatan');
+        $response->assertSee('Lihat Semua 9 Prodi');
     }
 
-    public function test_beranda_menampilkan_empat_jurusan_dan_empat_pengumuman(): void
+    public function test_beranda_menampilkan_empat_jurusan_dan_empat_pengumuman_dari_database(): void
     {
         $response = $this->get('/');
         $html = $response->getContent();
 
         $response->assertSee('Teknik Sipil & Kebumian');
-        $response->assertSee('Teknik Mesin & Alat Berat');
-        $response->assertSee('Teknik Elektro & Informatika');
-        $response->assertSee('Akuntansi & Bisnis Digital');
+        $response->assertSee('Teknik Mesin');
+        $response->assertSee('Teknik Elektro');
+        $response->assertSee('Akuntansi & Administrasi Bisnis');
+        $response->assertSee(route('announcements.show', 'penetapan-prodi-d4-teknik-bangunan-rawa-serumpun-teknik-sipil'), false);
         $this->assertSame(4, substr_count($html, 'Detail jurusan'));
         $this->assertSame(4, substr_count($html, 'rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary'));
     }
@@ -197,7 +213,7 @@ class PublicPagesTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Gubernur Kalimantan Selatan Kunjungi Innovation & Career Expo POLIBAN 2026');
-        $response->assertSee('Humas POLIBAN');
+        $response->assertSee('Administrator POLIBAN');
         $response->assertSee('Berita Terkait');
         $response->assertSee('Kembali ke Semua Berita');
         $response->assertSee('Aula Kampus Politeknik Negeri Banjarmasin');
@@ -206,6 +222,26 @@ class PublicPagesTest extends TestCase
     public function test_detail_berita_dengan_slug_tidak_dikenal_menghasilkan_404(): void
     {
         $this->get('/berita/slug-yang-tidak-ada')->assertNotFound();
+    }
+
+    public function test_detail_pengumuman_dapat_diakses_berdasarkan_slug(): void
+    {
+        $response = $this->get('/pengumuman/penetapan-prodi-d4-teknik-bangunan-rawa-serumpun-teknik-sipil');
+
+        $response->assertOk();
+        $response->assertSee('PENGUMUMAN RESMI');
+        $response->assertSee('Penetapan Prodi D4 Teknik Bangunan Rawa Serumpun Teknik Sipil');
+        $response->assertSee('Pengumuman Lainnya');
+        $response->assertSee('Kembali ke Beranda');
+        $response->assertSee('Program Studi D4 Teknik Bangunan Rawa resmi ditetapkan');
+        $response->assertDontSee('Berita Terkait');
+    }
+
+    public function test_slug_lintas_jenis_postingan_menghasilkan_404(): void
+    {
+        $this->get('/berita/penetapan-prodi-d4-teknik-bangunan-rawa-serumpun-teknik-sipil')->assertNotFound();
+        $this->get('/pengumuman/gubernur-kalsel-kunjungi-innovation-career-expo-poliban-2026')->assertNotFound();
+        $this->get('/pengumuman/slug-yang-tidak-ada')->assertNotFound();
     }
 
     public function test_halaman_agenda_menampilkan_tab_filter_dan_lima_agenda(): void
@@ -234,5 +270,6 @@ class PublicPagesTest extends TestCase
         $this->assertSame(url('/berita'), route('news.index'));
         $this->assertSame(url('/agenda'), route('agenda'));
         $this->assertStringContainsString('/berita/', route('news.show', 'contoh-slug'));
+        $this->assertStringContainsString('/pengumuman/', route('announcements.show', 'contoh-slug'));
     }
 }

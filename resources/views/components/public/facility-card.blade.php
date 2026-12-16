@@ -6,7 +6,7 @@
 
 @if ($variant === 'simple')
     <article class="h-full flex flex-col rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden">
-        <img src="{{ asset($facility['image']) }}" alt="{{ $facility['alt'] }}" class="w-full h-48 object-cover" loading="lazy">
+        <img src="{{ $facility['image'] }}" alt="{{ $facility['alt'] }}" class="w-full h-48 object-cover" loading="lazy">
         <div class="p-gutter-lg flex flex-col gap-gutter-xs">
             @if ($headingLevel === 'h3')
                 <h3 class="font-title text-title-lg text-light-primary">{{ $facility['title'] }}</h3>
@@ -20,7 +20,7 @@
     </article>
 @else
     <article class="h-full flex flex-col rounded-md bg-light-surface-container-lowest border border-light-outline-variant overflow-hidden shadow-sm">
-        <img src="{{ asset($facility['image']) }}" alt="{{ $facility['alt'] }}" class="w-full h-52 object-cover" loading="lazy">
+        <img src="{{ $facility['image'] }}" alt="{{ $facility['alt'] }}" class="w-full h-52 object-cover" loading="lazy">
         <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
             <div class="flex items-center justify-between gap-gutter-sm">
                 <span class="font-mono text-mono-sm text-light-secondary">{{ $facility['eyebrow'] }}</span>

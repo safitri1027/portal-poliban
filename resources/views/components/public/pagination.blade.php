@@ -1,4 +1,7 @@
-@props(['paginator'])
+@props([
+    'paginator',
+    'label' => 'berita',
+])
 
 @if ($paginator->hasPages())
     @php
@@ -8,13 +11,13 @@
         $end = min($last, $current + 2);
     @endphp
 
-    <nav aria-label="Navigasi halaman berita" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+    <nav aria-label="Navigasi halaman" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
         <p class="font-body text-body-md text-light-on-surface-variant">
             Menampilkan
             <span class="font-label text-label-lg text-light-primary tabular-nums">{{ $paginator->firstItem() }}</span>–<span class="font-label text-label-lg text-light-primary tabular-nums">{{ $paginator->lastItem() }}</span>
             dari
             <span class="font-label text-label-lg text-light-primary tabular-nums">{{ $paginator->total() }}</span>
-            berita
+            {{ $label }}
         </p>
 
         <div class="flex flex-wrap items-center gap-gutter-xs">

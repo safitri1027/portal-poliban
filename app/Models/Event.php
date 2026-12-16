@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -34,6 +35,29 @@ class Event extends Model
     public const CATEGORY_MAHASISWA = 'mahasiswa';
 
     /**
+     * Kategori agenda beserta labelnya.
+     *
+     * @return array<string, string>
+     */
+    public static function categoryLabels(): array
+    {
+        return [
+            self::CATEGORY_SEMINAR => 'Seminar',
+            self::CATEGORY_WORKSHOP => 'Workshop',
+            self::CATEGORY_LOMBA => 'Lomba',
+            self::CATEGORY_MAHASISWA => 'Kegiatan Mahasiswa',
+        ];
+    }
+
+    /**
+     * Label kategori agenda.
+     */
+    public static function categoryLabel(string $category): string
+    {
+        return self::categoryLabels()[$category] ?? ucfirst($category);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -44,5 +68,21 @@ class Event extends Model
             'event_date' => 'date',
             'is_published' => 'boolean',
         ];
+    }
+
+    /**
+     * Hanya agenda yang sudah terbit.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('is_published', true);
+    }
+
+    /**
+     * Urutkan agenda berdasarkan tanggal dan waktu mulai.
+     */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('event_date')->orderBy('start_time')->orderBy('id');
     }
 }

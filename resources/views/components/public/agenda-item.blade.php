@@ -23,7 +23,8 @@
             <p class="font-body text-body-md text-light-on-surface-variant">{{ $item['meta'] }}</p>
         </div>
     </div>
-    <a href="mailto:humas@poliban.ac.id?subject={{ rawurlencode($item['title']) }}"
+    <a href="{{ $item['cta_url'] ?? 'mailto:humas@poliban.ac.id?subject='.rawurlencode($item['title']) }}"
+        @if (str_starts_with($item['cta_url'] ?? '', 'http')) target="_blank" rel="noopener noreferrer" @endif
         class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded font-label text-label-lg shrink-0 self-start md:self-center transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 {{ $ctaClasses }}">
         <span class="material-symbols-outlined text-title-md" aria-hidden="true">{{ $item['cta_icon'] }}</span>
         {{ $item['cta_label'] }}

@@ -8,14 +8,6 @@
         ['label' => 'Agenda Kegiatan', 'route' => 'agenda'],
     ];
 
-    $serviceLinks = [
-        ['label' => 'Sistem Informasi Akademik (SIAKAD)', 'route' => 'study-programs'],
-        ['label' => 'Penerimaan Mahasiswa Baru (PMB)', 'route' => 'study-programs'],
-        ['label' => 'UPA Perpustakaan & Repositori', 'route' => 'facilities'],
-        ['label' => 'Pusat Penelitian & Pengabdian (P3M)', 'route' => 'profile'],
-        ['label' => 'PPID & Layanan Informasi Publik', 'route' => 'agenda'],
-    ];
-
     $footerLinkClass = 'rounded-sm font-body text-body-md text-light-on-primary-container hover:text-light-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 @endphp
 
@@ -52,11 +44,13 @@
         <div class="md:col-span-4 flex flex-col gap-gutter-sm">
             <h3 class="font-title text-title-md text-accent">Layanan &amp; Tautan Penting</h3>
             <ul class="flex flex-col gap-gutter-xs">
-                @foreach ($serviceLinks as $link)
+                @forelse ($serviceLinks ?? [] as $link)
                     <li>
-                        <a href="{{ route($link['route']) }}" class="{{ $footerLinkClass }}">{{ $link['label'] }}</a>
+                        <a href="{{ $link->url }}" @if (str_starts_with($link->url, 'http')) target="_blank" rel="noopener noreferrer" @endif class="{{ $footerLinkClass }}">{{ $link->label }}</a>
                     </li>
-                @endforeach
+                @empty
+                    <li class="font-body text-body-md text-light-on-primary-container">Belum ada tautan aktif.</li>
+                @endforelse
             </ul>
         </div>
     </div>
