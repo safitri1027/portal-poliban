@@ -45,6 +45,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Apakah pengguna memiliki role admin.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Apakah pengguna memiliki role editor.
+     */
+    public function isEditor(): bool
+    {
+        return $this->role === self::ROLE_EDITOR;
+    }
+
+    /**
      * Berita dan pengumuman yang ditulis pengguna ini.
      */
     public function posts(): HasMany
